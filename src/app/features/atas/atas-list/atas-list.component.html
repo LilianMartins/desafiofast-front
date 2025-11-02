@@ -1,0 +1,115 @@
+<div class="min-h-screen bg-gradient-to-br from-neutral/95 via-base-200 to-base-300">
+  <div class="container mx-auto p-4 sm:p-8 lg:p-12">
+    <div class="grid gap-8">
+      <!-- Seção: Cabeçalho (Hero) com título e descrição -->
+      <section class="rounded-3xl overflow-hidden shadow-2xl ring-1 ring-primary/30">
+        <div class="bg-gradient-to-r from-neutral via-neutral to-primary/80 text-neutral-content p-8 sm:p-12">
+          <div class="flex items-center gap-4">
+            <img src="/favicon.jpg" alt="FAST" class="h-10 w-auto rounded" />
+            <div>
+              <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Atas dos Workshops</h2>
+              <p class="opacity-90">Acompanhe presença, detalhes e participantes de cada workshop</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção: Filtros (colaborador, workshop e data) -->
+      <section class="rounded-3xl overflow-hidden shadow-xl ring-1 ring-primary/20">
+        <div class="bg-base-100/90 backdrop-blur-md p-6 sm:p-8">
+          <div class="mb-6 flex items-center gap-3">
+            <div class="h-8 w-1 rounded-full bg-primary"></div>
+            <h3 class="text-xl font-semibold">Filtros</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="form-control">
+              <label class="label"><span class="label-text">Colaborador</span></label>
+              <input type="text" [(ngModel)]="colaborador" (ngModelChange)="filtrar()" placeholder="Nome do colaborador" class="input input-primary input-bordered w-full" />
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">Workshop</span></label>
+              <input type="text" [(ngModel)]="workshop" (ngModelChange)="filtrar()" placeholder="Nome do workshop" class="input input-primary input-bordered w-full" />
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">Data do Workshop</span></label>
+              <input type="date" [(ngModel)]="data" (ngModelChange)="filtrar()" class="input input-primary input-bordered w-full" />
+            </div>
+          </div>
+          <div class="mt-6 flex flex-col sm:flex-row gap-3 sm:justify-end">
+            <button class="btn btn-ghost" (click)="limpar()">Limpar</button>
+            <button class="btn btn-primary" (click)="filtrar()">Aplicar filtros</button>
+          </div>
+        </div>
+        <div class="bg-primary/15 h-2"></div>
+      </section>
+
+      <!-- Seção: Resultados (contador e alternância de gráficos) -->
+      <section class="rounded-3xl overflow-hidden shadow-2xl ring-1 ring-base-300/70">
+        <div class="bg-primary text-primary-content px-6 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row gap-3 sm:gap-4 sm:items-center sm:justify-between">
+          <h3 class="text-lg sm:text-xl font-semibold">Resultados</h3>
+          <div class="flex items-center gap-3">
+            <div class="badge badge-outline border-primary-content/50 text-primary-content">
+              {{ atas.length }} itens
+            </div>
+            <button class="btn btn-sm sm:btn-md btn-outline border-primary-content/50 text-primary-content hover:text-primary hover:bg-primary-content" (click)="toggleGrafico()">
+              {{ showGrafico ? 'Ocultar Gráfico' : 'Gráfico' }}
+            </button>
+          </div>
+        </div>
+        <div class="bg-base-100 p-4 sm:p-8">
+          <!-- Estado de carregamento -->
+          <div *ngIf="loading" class="alert alert-info mb-4">Carregando...</div>
+
+          <!-- Gráficos: Barras (participações) e Pizza (colaboradores por workshop) -->
+          <div *ngIf="showGrafico" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="card bg-base-100 border border-base-300 shadow-md h-80">
+              <div class="card-body px-6 sm:px-8">
+                <h4 class="font-semibold">Participações por colaborador</h4>
+                <div class="relative grow h-60"><canvas id="chart-bar"></canvas></div>
+              </div>
+            </div>
+            <div class="card bg-base-100 border border-base-300 shadow-md h-80">
+              <div class="card-body px-6 sm:px-8">
+                <h4 class="font-semibold">Colaboradores por workshop</h4>
+                <div class="relative grow h-60"><canvas id="chart-pie"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de atas em cartões -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            @for (ata of atas; track ata.id) {
+              <div class="card bg-base-100 border border-base-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition rounded-2xl overflow-hidden">
+                <div class="bg-primary/10 h-1 w-full"></div>
+                <div class="card-body px-6 sm:px-8">
+                  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                      <a class="link link-primary text-xl font-semibold" [routerLink]="['/workshops', ata.workshop.id]">
+                        {{ ata.workshop.nome }}
+                      </a>
+                      <div class="text-sm text-base-content/70">{{ ata.workshop.descricao }}</div>
+                    </div>
+                    <div class="badge badge-primary badge-outline">{{ ata.workshop.dataRealizacao | date:'dd/MM/yyyy' }}</div>
+                  </div>
+                  <div class="mt-4">
+                    <div class="text-sm font-semibold mb-2">Colaboradores presentes</div>
+                    <div class="flex flex-wrap gap-2">
+                      @for (c of ata.colaboradores; track c.id) {
+                        <div class="badge badge-primary/80 text-primary-content">{{ c.nome }}</div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <!-- Estado vazio para filtros sem resultados -->
+              <div class="alert">
+                <span>Nenhuma ata encontrada para os filtros informados.</span>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
